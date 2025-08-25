@@ -16,13 +16,18 @@ class UserRepository {
     fun getUser(id: Int) {
         users.find { it.id == id }
     }
-    fun updateUser(id: Int, user: User): Boolean {
+    fun updateUser(id: Int, user: User): User? {
         val index = users.indexOfFirst { it.id == id }
-        return if (index >= 0) {
-            users[index] = user.copy(id = id)
-            true
-        } else false
+        return if (index != -1) {
+            val updatedUser = user.copy(id = id) // keep ID from path
+            users[index] = updatedUser
+            updatedUser
+        } else {
+            null
+        }
     }
+
+
     fun deleteUser(id: Int): Boolean {
         return users.removeIf { it.id == id }
     }

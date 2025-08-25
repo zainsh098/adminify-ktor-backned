@@ -25,7 +25,7 @@ fun Route.userRoutes(controller: UserController) {
             val user = call.receive<User>()
             val savedUser = controller.addUser(user)
             call.respond(
-                HttpStatusCode.Created, ApiResponse(
+                HttpStatusCode.OK, ApiResponse(
                     success = true,
                     message = "User Created Successfully",
                     data = savedUser
@@ -34,11 +34,40 @@ fun Route.userRoutes(controller: UserController) {
         }
         put("{id}") {
             val id = call.parameters["id"]?.toIntOrNull()
+
+            if (id == null) {
+                call.respond(
+                    HttpStatusCode.BadRequest, ApiResponse(
+                        success = false,
+                        message = "Invalid ID",
+                        data = null
+                    )
+                )
+                return@put
+            }
+
             val user = call.receive<User>()
-            if (id == null || !controller.updateUser(id, user))
-                call.respond(HttpStatusCode.BadRequest)
-            else call.respond(HttpStatusCode.OK)
+            val updatedUser = controller.updateUser(id, user)
+
+            if (updatedUser == null) {
+                call.respond(
+                    HttpStatusCode.NotFound, ApiResponse(
+                        success = false,
+                        message = "User with id $id not found",
+                        data = null
+                    )
+                )
+            } else {
+                call.respond(
+                    HttpStatusCode.OK, ApiResponse(
+                        success = true,
+                        message = "User Updated Successfully $id",
+                        data = updatedUser
+                    )
+                )
+            }
         }
+
         delete("{id}") {
             val id = call.parameters["id"]?.toIntOrNull()
             if (id == null || !controller.deleteUser(id))
