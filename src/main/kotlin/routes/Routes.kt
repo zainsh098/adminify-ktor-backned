@@ -3,6 +3,7 @@ package com.zain.api.routes
 import com.zain.api.controller.UserController
 import com.zain.api.model.ApiResponse
 import com.zain.api.model.User
+import com.zain.api.model.validations.ValidationException
 import io.ktor.http.*
 import io.ktor.server.request.*
 import io.ktor.server.response.*
@@ -19,22 +20,31 @@ fun Route.userRoutes(controller: UserController) {
             val id = call.parameters["id"]?.toIntOrNull()
             if (id == null) call.respond(HttpStatusCode.BadRequest)
             else call.respond(controller.getUserId(id)) ?: HttpStatusCode.NotFound
-
         }
         post {
             val user = call.receive<User>()
-            val savedUser = controller.addUser(user)
-            call.respond(
-                HttpStatusCode.OK, ApiResponse(
-                    success = true,
-                    message = "User Created Successfully",
-                    data = savedUser
+            try {
+                val savedUser = controller.addUser(user)
+                call.respond(
+                    HttpStatusCode.OK, ApiResponse(
+                        success = true,
+                        message = "User Created Successfully",
+                        data = savedUser
+                    )
                 )
-            )
+            } catch (e: ValidationException) {
+                call.respond(
+                    HttpStatusCode.BadRequest, ApiResponse(
+                        success = false,
+                        message = e.message ?: "Validation failed",
+                        data = null
+                    )
+                )
+
+            }
         }
         put("{id}") {
             val id = call.parameters["id"]?.toIntOrNull()
-
             if (id == null) {
                 call.respond(
                     HttpStatusCode.BadRequest, ApiResponse(
@@ -48,7 +58,6 @@ fun Route.userRoutes(controller: UserController) {
 
             val user = call.receive<User>()
             val updatedUser = controller.updateUser(id, user)
-
             if (updatedUser == null) {
                 call.respond(
                     HttpStatusCode.NotFound, ApiResponse(
@@ -67,15 +76,12 @@ fun Route.userRoutes(controller: UserController) {
                 )
             }
         }
-
         delete("{id}") {
             val id = call.parameters["id"]?.toIntOrNull()
             if (id == null || !controller.deleteUser(id))
                 call.respond(HttpStatusCode.BadRequest)
             else call.respond(HttpStatusCode.OK)
         }
-
-
     }
 
 
