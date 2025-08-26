@@ -1,7 +1,9 @@
 package com.zain.api.routes
 
+import com.zain.api.controller.AppController
 import com.zain.api.controller.UserController
 import com.zain.api.model.ApiResponse
+import com.zain.api.model.AppModel
 import com.zain.api.model.User
 import com.zain.api.model.validations.UserValidator
 import com.zain.api.model.validations.ValidationException
@@ -88,4 +90,33 @@ fun Route.userRoutes(controller: UserController) {
             else call.respond(HttpStatusCode.OK)
         }
     }
+}
+
+
+fun Route.appRoutes(controller: AppController) {
+
+    route("/zain-apps")
+    {
+        post {
+            val app = call.receive<AppModel>()
+            val savedApp = controller.submitApp(app)
+            call.respond(
+                HttpStatusCode.OK, ApiResponse(
+                    success = true,
+                    message = "Your App is Submitted",
+                    data = savedApp
+                )
+            )
+        }
+        get()
+        {
+            call.respond(controller.getApps())
+
+
+        }
+
+
+    }
+
+
 }
