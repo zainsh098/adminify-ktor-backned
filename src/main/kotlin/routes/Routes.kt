@@ -3,6 +3,7 @@ package com.zain.api.routes
 import com.zain.api.controller.UserController
 import com.zain.api.model.ApiResponse
 import com.zain.api.model.User
+import com.zain.api.model.validations.UserValidator
 import com.zain.api.model.validations.ValidationException
 import io.ktor.http.*
 import io.ktor.server.request.*
@@ -19,11 +20,13 @@ fun Route.userRoutes(controller: UserController) {
         get("{id}") {
             val id = call.parameters["id"]?.toIntOrNull()
             if (id == null) call.respond(HttpStatusCode.BadRequest)
-            else call.respond(controller.getUserId(id)) ?: HttpStatusCode.NotFound
+            else call.respond(controller.getUserId(id) as Any) ?: HttpStatusCode.NotFound
         }
+        // post
         post {
             val user = call.receive<User>()
             try {
+                UserValidator.validate(user)
                 val savedUser = controller.addUser(user)
                 call.respond(
                     HttpStatusCode.OK, ApiResponse(
@@ -43,6 +46,8 @@ fun Route.userRoutes(controller: UserController) {
 
             }
         }
+
+
         put("{id}") {
             val id = call.parameters["id"]?.toIntOrNull()
             if (id == null) {
@@ -83,6 +88,4 @@ fun Route.userRoutes(controller: UserController) {
             else call.respond(HttpStatusCode.OK)
         }
     }
-
-
 }

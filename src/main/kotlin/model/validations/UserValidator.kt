@@ -3,8 +3,6 @@ package com.zain.api.model.validations
 import com.zain.api.model.User
 
 object UserValidator {
-
-
     fun validate(user: User) {
         if (user.name.isBlank()) {
             throw ValidationException("Name cannot be Empty")
@@ -15,11 +13,7 @@ object UserValidator {
         if (user.id <= 0) {
             throw ValidationException("ID must be greater than the 0 ")
         }
-
-
-
     }
-
 }
 
 class ValidationException(message: String) : RuntimeException(message)

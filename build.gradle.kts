@@ -12,6 +12,20 @@ application {
 }
 
 dependencies {
+
+    implementation("org.litote.kmongo:kmongo:5.5.1")
+    implementation("org.litote.kmongo:kmongo-serialization:5.5.1")
+    implementation("org.litote.kmongo:kmongo-coroutine-serialization:5.5.1")
+
+    // Ktor server
+    implementation("io.ktor:ktor-server-netty:2.3.0") // update to latest if possible
+    implementation("io.ktor:ktor-server-content-negotiation:2.3.0")
+    implementation("io.ktor:ktor-serialization-kotlinx-json:2.3.0")
+
+    // Kotlin serialization
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.5.0")
+
+
     implementation(libs.ktor.server.core)
     implementation(libs.ktor.server.content.negotiation)
     implementation(libs.ktor.server.cors)
