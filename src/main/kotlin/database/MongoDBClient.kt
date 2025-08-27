@@ -3,6 +3,7 @@ package com.zain.api.database
 import com.zain.api.model.AppListResponse
 import com.zain.api.model.AppModel
 import com.zain.api.model.User
+import com.zain.api.model.UserAuth
 import org.litote.kmongo.coroutine.CoroutineClient
 import org.litote.kmongo.coroutine.CoroutineCollection
 import org.litote.kmongo.coroutine.CoroutineDatabase
@@ -29,4 +30,5 @@ object Database {
 
     // Collection
     val userCollection: CoroutineCollection<User> = db.getCollection()
+    val authUserCollection: CoroutineCollection<UserAuth> = db.getCollection()
 }

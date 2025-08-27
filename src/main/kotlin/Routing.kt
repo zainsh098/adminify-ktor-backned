@@ -1,10 +1,13 @@
 package com.zain.api
 
 import com.zain.api.controller.AppController
+import com.zain.api.controller.AuthController
 import com.zain.api.controller.UserController
 import com.zain.api.repo.AppRepository
+import com.zain.api.repo.AuthRepository
 import com.zain.api.repo.UserRepository
 import com.zain.api.routes.appRoutes
+import com.zain.api.routes.authRoutes
 import com.zain.api.routes.userRoutes
 import io.ktor.http.*
 import io.ktor.server.application.*
@@ -23,13 +26,19 @@ fun Application.configureRouting() {
     val appRepository = AppRepository()
     val appController = AppController(appRepository)
 
+    val authepository = AuthRepository()
+    val authController = AuthController(authepository)
+
+
     routing {
         get("/") {
             call.respondText("Hello World!")
         }
+        trace { application.log.info("ROUTE: ${it.buildText()}") }
 
         userRoutes(userController)
         appRoutes(appController)
+        authRoutes(authController)
 
 
     }

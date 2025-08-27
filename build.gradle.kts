@@ -25,6 +25,10 @@ dependencies {
     // Kotlin serialization
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.5.0")
 
+    implementation("io.ktor:ktor-server-auth:3.2.3")
+    implementation("io.ktor:ktor-server-auth-jwt:3.2.3")
+    implementation("org.mindrot:jbcrypt:0.4")
+
 
     implementation(libs.ktor.server.core)
     implementation(libs.ktor.server.content.negotiation)

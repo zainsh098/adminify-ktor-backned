@@ -8,3 +8,18 @@ data class User(
     val name: String,
     val email: String,
     val location: String, )
+
+@Serializable
+data class UserAuth(
+    val id: String? = null, // let MongoDB assign it
+    val name: String,
+    val email: String,
+    val password: String,
+)
+
+@Serializable
+data class UserResponse(
+    val id: String? = null, // let MongoDB assign it
+    val name: String,
+    val email: String
+)
