@@ -3,27 +3,31 @@ package com.zain.api.database
 import com.mongodb.client.model.IndexOptions
 import com.mongodb.client.model.Indexes
 import com.zain.api.model.UserEntity
+import com.zain.api.model.form.FormEntity
+import io.github.cdimascio.dotenv.dotenv
 import org.litote.kmongo.coroutine.CoroutineClient
 import org.litote.kmongo.coroutine.CoroutineDatabase
 import org.litote.kmongo.coroutine.coroutine
 import org.litote.kmongo.reactivestreams.KMongo
 
 object Database {
-    private val mongoUser: String = System.getenv("zainshak009") ?: error("MONGO_USER missing")
-    private val mongoPass: String = System.getenv("zainsh098") ?: error("MONGO_PASS missing")
-    private val mongoDb: String = System.getenv("MONGO_DB") ?: "demoApp"
+    private val dotenv = dotenv()
 
+    private val mongoUser: String = dotenv["MONGO_USER"] ?: error("MONGO_USER missing in .env")
+    private val mongoPass: String = dotenv["MONGO_PASS"] ?: error("MONGO_PASS missing in .env")
+    private val mongoDb: String = dotenv["MONGO_DB"] ?: "demoApp"
+
+    // build connection string
+    private val connectionUri =
+        "mongodb+srv://$mongoUser:$mongoPass@cluster0.2kw2m.mongodb.net/?retryWrites=true&w=majority"
 
     // Create a CoroutineClient
-    val client: CoroutineClient =
-        KMongo.createClient(
-            "mongodb+srv://$mongoUser:$mongoPass@cluster0.2kw2m.mongodb.net/?retryWrites=true&w=majority"
-        ).coroutine
-
+    val client: CoroutineClient = KMongo.createClient(connectionUri).coroutine
 
     val db: CoroutineDatabase = client.getDatabase(mongoDb)
 
     val users = db.getCollection<UserEntity>()
+    val forms = db.getCollection<FormEntity>()
 
     // call once at startup
     suspend fun ensureIndexes() {
@@ -33,9 +37,3 @@ object Database {
         )
     }
 }
-//    val appCollection: CoroutineCollection<AppModel> = appDb.getCollection()
-
-// Collection
-//    val userCollection: CoroutineCollection<User> = db.getCollection()
-//    val authUserCollection: CoroutineCollection<UserAuth> = db.getCollection()
-

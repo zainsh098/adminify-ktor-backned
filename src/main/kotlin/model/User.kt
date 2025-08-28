@@ -19,14 +19,11 @@ data class UserSignupReq(
     val password: String,
 )
 
-
 @Serializable
 data class UserLoginReq(
     val email: String,
     val password: String,
 )
-
-
 
 @Serializable
 data class UserPublic(

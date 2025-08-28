@@ -6,14 +6,14 @@ import com.zain.api.model.AppModel
 import org.litote.kmongo.coroutine.CoroutineCollection
 
 class AppRepository {
-    private val apps: CoroutineCollection<AppModel> = Database.appCollection
+//    private val apps: CoroutineCollection<AppModel> = Database.client
 
-    suspend fun submitApp(appModel: AppModel): AppModel
-    { apps.insertOne(appModel)
-        return appModel
-    }
+//    suspend fun submitApp(appModel: AppModel): AppModel
+//    { apps.insertOne(appModel)
+//        return appModel
+//    }
 
-    suspend fun getAllApps(): List<AppModel> = apps.find().toList()
+//    suspend fun getAllApps(): List<AppModel> = apps.find().toList()
 
 
 

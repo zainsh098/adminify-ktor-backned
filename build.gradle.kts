@@ -29,6 +29,7 @@ dependencies {
     implementation("io.ktor:ktor-server-auth-jwt:3.2.3")
     implementation("org.mindrot:jbcrypt:0.4")
 
+    implementation("io.github.cdimascio:dotenv-kotlin:6.4.1")
 
     implementation(libs.ktor.server.core)
     implementation(libs.ktor.server.content.negotiation)

@@ -27,19 +27,19 @@ class AuthController(private val repository: AuthRepository) {
         if (repository.findByEmail(email) != null) {
             throw IllegalArgumentException("Email Already Exist")
         }
+        else{
 
+            val user = UserEntity(
+                name = name,
+                email = email,
+                passwordHash = PasswordHasher.hash(pas)
+            )
+            val saved = repository.insert(user)
 
-        val user = UserEntity(
-            name = name,
-            email = email,
-            passwordHash = PasswordHasher.hash(pas)
-        )
-        val saved = repository.insert(user)
+            val token = generateToken(saved.id, saved.email)
+            return AuthResponse(success = true, user = toPublic(saved), token = token)
 
-        val token = generateToken(saved.id, saved.email)
-        return AuthResponse(success = true, user = toPublic(saved), token = token)
-
-
+        }
     }
 
     suspend fun login(req: UserLoginReq): AuthResponse {
@@ -47,7 +47,7 @@ class AuthController(private val repository: AuthRepository) {
         val pass = req.password
 
         val user = repository.findByEmail(email) ?: throw IllegalArgumentException("Invalid credentials")
-        if (!PasswordHasher.verify(pass, user.passwordHash)) throw IllegalArgumentException("Invalid credentials")
+        if (!PasswordHasher.verify(pass, user.passwordHash)) throw IllegalArgumentException("Password Is Not Valid")
 
         val token = generateToken(user.id, user.email)
         return AuthResponse(success = true, user = toPublic(user), token = token)
@@ -60,9 +60,8 @@ class AuthController(private val repository: AuthRepository) {
             .withIssuer(JwtConfig.issuer)
             .withAudience(JwtConfig.audience)
             .withClaim("email", email)
+            .withClaim(userID,userID)
             .withExpiresAt(Date(System.currentTimeMillis() + JwtConfig.validityInMs))
             .sign(JwtConfig.algorithm)
-
-
     }
 }

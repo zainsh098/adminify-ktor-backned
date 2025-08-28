@@ -15,6 +15,10 @@ import org.slf4j.event.*
 fun Application.configureMonitoring() {
     install(CallLogging) {
         level = Level.INFO
+        // level = Level.WARN // log warnings and errors
+        // level = Level.INFO // log general info (default)
+        level = Level.DEBUG // detailed logs (dev use)
+         level = Level.TRACE // most detailed
         filter { call -> call.request.path().startsWith("/") }
     }
 }
