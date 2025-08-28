@@ -1,18 +1,16 @@
 package com.zain.api.repo
 
+
 import com.zain.api.database.Database
-import com.zain.api.model.User
-import com.zain.api.model.UserAuth
+import com.zain.api.model.UserEntity
 import org.litote.kmongo.eq
 
 class AuthRepository {
+    suspend fun findByEmail(email: String): UserEntity? =
+        Database.users.findOne(UserEntity::email eq email)
 
-    private val collection = Database.authUserCollection
-
-    suspend fun findByEmail(email: String): UserAuth? = collection.findOne(UserAuth::email eq email)
-
-    suspend fun signUp(user: UserAuth): UserAuth {
-        collection.insertOne(user)
-        return user }
-
+    suspend fun insert(user: UserEntity): UserEntity {
+        Database.users.insertOne(user)
+        return user
+    }
 }

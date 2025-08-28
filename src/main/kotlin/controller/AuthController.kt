@@ -1,9 +1,7 @@
 package com.zain.api.controller
 
 import com.auth0.jwt.JWT
-import com.auth0.jwt.algorithms.Algorithm
-import com.zain.api.model.UserAuth
-import com.zain.api.model.UserResponse
+import com.zain.api.model.*
 import com.zain.api.repo.AuthRepository
 import com.zain.api.security.JwtConfig
 import com.zain.api.security.PasswordHasher
@@ -12,35 +10,58 @@ import java.util.*
 class AuthController(private val repository: AuthRepository) {
 
 
-    suspend fun signUp(user: UserAuth): UserResponse {
-        val hashedPassword = PasswordHasher.hash(user.password)
-        val userWithHash = user.copy(password = hashedPassword)
-        val savedUser = repository.signUp(userWithHash)
-        return toPublic(savedUser)
+    fun toPublic(u: UserEntity): UserPublic {
+        return UserPublic(id = u.id, name = u.name, email = u.email)
     }
 
-    suspend fun login(email: String, password: String): String? {
-        val user = repository.findByEmail(email) ?: return null
-        return if (PasswordHasher.verify(password, user.password)) generateToken(user) else null
+    suspend fun signUp(req: UserSignupReq): AuthResponse {
+        val name = req.name.trim()
+        val email = req.email.trim().lowercase()
+        val pas = req.password
+
+        require(name.isNotBlank() && email.isNotBlank() && pas.isNotBlank())
+        {
+            "Name, email, password are required"
+        }
+
+        if (repository.findByEmail(email) != null) {
+            throw IllegalArgumentException("Email Already Exist")
+        }
+
+
+        val user = UserEntity(
+            name = name,
+            email = email,
+            passwordHash = PasswordHasher.hash(pas)
+        )
+        val saved = repository.insert(user)
+
+        val token = generateToken(saved.id, saved.email)
+        return AuthResponse(success = true, user = toPublic(saved), token = token)
+
+
     }
 
-    fun toPublic(userAuth: UserAuth): UserResponse {
-        return UserResponse(id = userAuth.id, name = userAuth.name, email = userAuth.email)
+    suspend fun login(req: UserLoginReq): AuthResponse {
+        val email = req.email.trim().lowercase()
+        val pass = req.password
+
+        val user = repository.findByEmail(email) ?: throw IllegalArgumentException("Invalid credentials")
+        if (!PasswordHasher.verify(pass, user.passwordHash)) throw IllegalArgumentException("Invalid credentials")
+
+        val token = generateToken(user.id, user.email)
+        return AuthResponse(success = true, user = toPublic(user), token = token)
     }
 
 
-    suspend fun findByEmail(email: String): UserAuth? = repository.findByEmail(email)
-
-    private fun generateToken(user: UserAuth): String {
-        val algorithm = Algorithm.HMAC256((JwtConfig.secret))
+    private fun generateToken(userID: String, email: String): String {
         return JWT.create()
-            .withSubject("Authentication")
+            .withSubject(userID)
             .withIssuer(JwtConfig.issuer)
             .withAudience(JwtConfig.audience)
-            .withClaim("id", user.id)
-            .withClaim("email", user.email)
+            .withClaim("email", email)
             .withExpiresAt(Date(System.currentTimeMillis() + JwtConfig.validityInMs))
-            .sign(algorithm)
+            .sign(JwtConfig.algorithm)
 
 
     }

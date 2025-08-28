@@ -8,3 +8,11 @@ data class ApiResponse<T>(
     val message: String,
     val data: T? = null
 )
+
+
+@Serializable
+data class AuthResponse(
+    val success: Boolean,
+    val user: UserPublic,
+    val token: String,
+)
