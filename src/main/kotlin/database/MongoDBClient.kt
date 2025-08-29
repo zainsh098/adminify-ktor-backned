@@ -2,6 +2,7 @@ package com.zain.api.database
 
 import com.mongodb.client.model.IndexOptions
 import com.mongodb.client.model.Indexes
+import com.zain.api.model.AppListResponseEntity
 import com.zain.api.model.UserEntity
 import com.zain.api.model.form.FormEntity
 import io.github.cdimascio.dotenv.dotenv
@@ -28,6 +29,7 @@ object Database {
 
     val users = db.getCollection<UserEntity>()
     val forms = db.getCollection<FormEntity>()
+    val apps=db.getCollection<AppListResponseEntity>()
 
     // call once at startup
     suspend fun ensureIndexes() {

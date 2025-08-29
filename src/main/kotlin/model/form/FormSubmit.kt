@@ -10,6 +10,7 @@ data class FormIn(
     val title: String,
     val description: String
 )
+
 @Serializable
 data class FormEntity(
     @BsonId val id: String = ObjectId().toHexString(),

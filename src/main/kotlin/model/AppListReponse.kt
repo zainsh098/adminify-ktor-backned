@@ -3,7 +3,8 @@ package com.zain.api.model
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class AppListResponse(
+data class AppListResponseEntity(
+    val userID: String,
     val packageName: String? = null,
     val apps: List<AppModel>? = null
 )
@@ -15,7 +16,7 @@ data class AppModel(
     val iconUrl: String? = null,
     val adSettings: AdSettings? = null,
     val promo: List<Promo>? = null,
-    val dynamicFields: List<DynamicField>? = null // ✅ Fix: Was Map<String, DynamicField>
+    val dynamicFields: List<DynamicField>? = null
 )
 
 @Serializable

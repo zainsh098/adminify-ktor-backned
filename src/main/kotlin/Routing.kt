@@ -9,6 +9,7 @@ import com.zain.api.repo.AppRepository
 import com.zain.api.repo.AuthRepository
 import com.zain.api.repo.FormRepository
 import com.zain.api.repo.UserRepository
+import com.zain.api.routes.appRoutes
 import com.zain.api.routes.authRoutes
 import com.zain.api.routes.formRoutes
 import io.ktor.server.application.*
@@ -19,14 +20,15 @@ fun Application.configureRouting() {
 
     val userRepository = UserRepository()
     val userController = UserController(userRepository)
-    val appRepository = AppRepository()
-    val appController = AppController(appRepository)
 
     val authepository = AuthRepository()
     val authController = AuthController(authepository)
 
     val formRepository = FormRepository(Database.forms)
     val formController = FormController(formRepository)
+
+    val appRepository = AppRepository(Database.apps)
+    val appController = AppController(appRepository)
 
     routing {
         get("/") {
@@ -38,6 +40,7 @@ fun Application.configureRouting() {
 //        appRoutes(appController)
         authRoutes(authController)
         formRoutes(formController)
+        appRoutes(appController)
 
 
     }

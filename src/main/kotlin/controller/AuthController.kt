@@ -28,7 +28,6 @@ class AuthController(private val repository: AuthRepository) {
             throw IllegalArgumentException("Email Already Exist")
         }
         else{
-
             val user = UserEntity(
                 name = name,
                 email = email,

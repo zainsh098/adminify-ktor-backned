@@ -1,8 +1,9 @@
 package com.zain.api.routes
 
+import com.zain.api.controller.AppController
 import com.zain.api.controller.AuthController
 import com.zain.api.controller.FormController
-import com.zain.api.model.ApiResponse
+import com.zain.api.model.AppModel
 import com.zain.api.model.UserLoginReq
 import com.zain.api.model.UserSignupReq
 import com.zain.api.model.form.FormIn
@@ -32,13 +33,12 @@ fun Route.authRoutes(controller: AuthController) {
 
 fun Route.formRoutes(controller: FormController) {
 
-
     authenticate {
         post("/submit-form") {
             val form = call.receive<FormIn>()
             val principal = call.principal<JWTPrincipal>()
             val userID = principal!!.payload.getClaim("email").asString()
-         val response=   controller.insertForm(form, userID)
+            val response = controller.insertForm(form, userID)
             call.respond(response)
         }
 
@@ -49,8 +49,44 @@ fun Route.formRoutes(controller: FormController) {
             call.respond(forms)
         }
     }
+}
 
 
+fun Route.appRoutes(controller: AppController) {
+
+    authenticate {
+
+        post("/app-submit") {
+            val result = call.receive<AppModel>()
+            val principal = call.principal<JWTPrincipal>()
+            val userID = principal!!.payload.getClaim("email").asString()
+            val response = controller.submitApp(result, userID)
+            call.respond(response)
+        }
+        get("/get-apps") {
+            val principal = call.principal<JWTPrincipal>()
+            val userId = principal!!.payload.getClaim("email").asString()
+            val forms = controller.getAppsByUser(userId)
+            call.respond(forms)
+        }
+
+
+        delete("/delete-app/{packageID}") {
+            val packageID = call.parameters["packageID"] ?: return@delete call.respondText(
+                "Package ID required",
+                status = HttpStatusCode.BadRequest
+            )
+            val principal = call.principal<JWTPrincipal>()
+            val userID = principal!!.payload.getClaim("email").asString()
+            val deleted = controller.deleteAppByPackageID(userID, packageID)
+            if (deleted) {
+                call.respond(HttpStatusCode.OK, "App deleted successfully")
+            } else {
+                call.respond(HttpStatusCode.NotFound, "App not found")
+            }
+        }
+
+    }
 
 
 }
