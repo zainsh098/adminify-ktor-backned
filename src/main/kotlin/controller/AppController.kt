@@ -9,7 +9,6 @@ class AppController(private val appRepository: AppRepository) {
 
 
     suspend fun submitApp(appModel: AppModel, userID: String): ApiResponse<AppListResponseEntity> {
-
         val packageID = appModel.packageID
         val appName = appModel.appName
         val iconURL = appModel.iconUrl
@@ -17,40 +16,82 @@ class AppController(private val appRepository: AppRepository) {
         val addSettings = appModel.adSettings
         val dynamicField = appModel.dynamicFields
 
-        require(!packageID.isNullOrBlank() && !appName.isNullOrBlank())
-        {
+        require(!packageID.isNullOrBlank() && !appName.isNullOrBlank()) {
             "Package ID & App Name is Mandatory"
         }
-        val apps = AppModel(
+
+        val app = AppModel(
             packageID = packageID,
             appName = appName,
             iconUrl = iconURL,
-            promo = promo, adSettings = addSettings,
+            promo = promo,
+            adSettings = addSettings,
             dynamicFields = dynamicField
         )
-        val applistEntity = AppListResponseEntity(
-            packageName = packageID,
-            apps = listOf(apps),
+
+        val parentPackage = packageID.substringBeforeLast(".") // e.g., "com.zain.dev"
+
+        val appListEntity = AppListResponseEntity(
+            packageName = parentPackage, // ✅ save correct parent package
+            apps = listOf(app),
             userID = userID
         )
+        val result = appRepository.submitApp(appListEntity)
 
-        val result = appRepository.submitApp(appListEntity = applistEntity)
-        return if (result.wasAcknowledged() && result.insertedId !== null) {
-            ApiResponse(success = true, message = "Your App is Submitted Succesfully", data = applistEntity)
+        return if (result.wasAcknowledged()) {
+            val message = when {
+                result.upsertedId != null -> "Your App is Submitted Successfully (New Doc Created)"
+                result.modifiedCount > 0 -> "Your App is Submitted Successfully (Updated Existing)"
+                else -> "No changes made"
+            }
+
+            ApiResponse(
+                success = true,
+                message = message,
+                data = appListEntity
+            )
         } else {
-            ApiResponse(success = false, message = "App Submission UnsucessFull", data = applistEntity)
+            ApiResponse(
+                success = false,
+                message = "App Submission Unsuccessful",
+                data = appListEntity
+            )
+        }
+    }
+
+    suspend fun getAppsByUser(userID: String): List<AppListResponseEntity> {
+        return appRepository.getAppsByUser(userID)
+    }
+
+    suspend fun deleteAppByPackageID(packageID: String, userID: String): ApiResponse<Boolean> {
+        val result = appRepository.deleteAppByPackageID(packageID = packageID, userID = userID)
+
+        return if (result) {
+            ApiResponse(
+                success = true,
+                message = "Your App is Deleted Successfully: $packageID",
+                data = result
+            )
+        } else {
+            ApiResponse(
+                success = false,
+                message = "App not found: $packageID",
+                data = result
+            )
         }
     }
 
 
-    suspend fun getAppsByUser(userID: String): List<AppListResponseEntity> {
-        return appRepository.getAppsByUser(userID)
+    suspend fun deleteParentByPackageName(packageName: String, userID: String): Boolean {
+        val result = appRepository.deleteParentByPackageName(userID = userID, packageName = packageName)
 
-    }
+        if (result) {
+            ApiResponse(success = true, message = "Your App is Deleted SuccessFully ${packageName}", data = result)
+        } else {
+            ApiResponse(success = true, message = "Your App is Deleted SuccessFully ${packageName}", data = result)
 
-
-    suspend fun deleteAppByPackageID(packageID: String, userID: String): Boolean {
-        return appRepository.deleteAppByPackageID(userID = userID, packageID = packageID)
+        }
+        return result
     }
 
 

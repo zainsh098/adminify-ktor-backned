@@ -13,6 +13,8 @@ import io.ktor.server.auth.jwt.*
 import io.ktor.server.request.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
+import jdk.internal.net.http.common.Log
+import kotlin.math.log
 
 
 fun Route.authRoutes(controller: AuthController) {
@@ -71,20 +73,36 @@ fun Route.appRoutes(controller: AppController) {
         }
 
 
-        delete("/delete-app/{packageID}") {
-            val packageID = call.parameters["packageID"] ?: return@delete call.respondText(
-                "Package ID required",
-                status = HttpStatusCode.BadRequest
+        // Delete child app
+        delete("/apps/{packageID}") {
+            val packageID = call.parameters["packageID"] ?: return@delete call.respond(
+                HttpStatusCode.BadRequest, "Package ID required"
             )
             val principal = call.principal<JWTPrincipal>()
             val userID = principal!!.payload.getClaim("email").asString()
-            val deleted = controller.deleteAppByPackageID(userID, packageID)
-            if (deleted) {
-                call.respond(HttpStatusCode.OK, "App deleted successfully")
-            } else {
-                call.respond(HttpStatusCode.NotFound, "App not found")
-            }
+            print(userID)
+            println("Deleting packageID=$packageID for user=$userID")
+
+
+            val deleted = controller.deleteAppByPackageID(packageID = packageID, userID = userID)
+          call.respond(deleted)
+//            else call.respond(HttpStatusCode.NotFound, "App not found")
         }
+
+// Delete parent app
+        delete("/apps/parent/{packageName}") {
+            val packageName = call.parameters["packageName"] ?: return@delete call.respond(
+                HttpStatusCode.BadRequest, "Package Name required"
+            )
+            val principal = call.principal<JWTPrincipal>()
+            val userID = principal!!.payload.getClaim("email").asString()
+            print(userID)
+
+            val deleted = controller.deleteParentByPackageName(packageName = packageName, userID = userID)
+            if (deleted) call.respond(HttpStatusCode.OK, "Parent package deleted successfully")
+            else call.respond(HttpStatusCode.NotFound, "Parent package not found")
+        }
+
 
     }
 
