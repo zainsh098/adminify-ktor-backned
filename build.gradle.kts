@@ -1,7 +1,11 @@
+import com.google.cloud.tools.gradle.appengine.appyaml.AppEngineAppYamlExtension
+
 plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.ktor)
     alias(libs.plugins.kotlin.plugin.serialization)
+    id("com.gradleup.shadow") version "8.3.6"
+    id("com.google.cloud.tools.appengine") version "2.8.0"
 }
 
 group = "com.zain.api"
@@ -12,13 +16,12 @@ application {
 }
 
 dependencies {
-
     implementation("org.litote.kmongo:kmongo:5.5.1")
     implementation("org.litote.kmongo:kmongo-serialization:5.5.1")
     implementation("org.litote.kmongo:kmongo-coroutine-serialization:5.5.1")
 
     // Ktor server
-    implementation("io.ktor:ktor-server-netty:2.3.0") // update to latest if possible
+    implementation("io.ktor:ktor-server-netty:2.3.0") // update to latest if needed
     implementation("io.ktor:ktor-server-content-negotiation:2.3.0")
     implementation("io.ktor:ktor-serialization-kotlinx-json:2.3.0")
 
@@ -41,6 +44,23 @@ dependencies {
     implementation(libs.ktor.server.netty)
     implementation(libs.logback.classic)
     implementation(libs.ktor.server.config.yaml)
+
     testImplementation(libs.ktor.server.test.host)
     testImplementation(libs.kotlin.test.junit)
+}
+
+// ----------------- App Engine Configuration -----------------
+configure<AppEngineAppYamlExtension> {
+    stage {
+        setArtifact("build/libs/${project.name}-all.jar") // fat JAR
+    }
+    deploy {
+        version = "v1"
+        projectId = "adminify-99e52 "
+    }
+}
+
+// Optional: shadowJar config to ensure fat JAR naming
+tasks.named<com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar>("shadowJar") {
+    archiveClassifier.set("all")
 }
