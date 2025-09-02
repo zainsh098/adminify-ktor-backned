@@ -34,6 +34,12 @@ dependencies {
 
     implementation("io.github.cdimascio:dotenv-kotlin:6.4.1")
 
+
+    // sendgrid
+    implementation("com.sendgrid:sendgrid-java:4.10.1")
+
+
+
     implementation(libs.ktor.server.core)
     implementation(libs.ktor.server.content.negotiation)
     implementation(libs.ktor.server.cors)

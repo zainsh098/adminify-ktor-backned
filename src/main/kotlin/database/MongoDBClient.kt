@@ -5,6 +5,7 @@ import com.mongodb.client.model.Indexes
 import com.zain.api.model.AppListResponseEntity
 import com.zain.api.model.UserEntity
 import com.zain.api.model.form.FormEntity
+import com.zain.api.model.password.PasswordResetToken
 import io.github.cdimascio.dotenv.dotenv
 import org.litote.kmongo.coroutine.CoroutineClient
 import org.litote.kmongo.coroutine.CoroutineDatabase
@@ -29,7 +30,8 @@ object Database {
 
     val users = db.getCollection<UserEntity>()
     val forms = db.getCollection<FormEntity>()
-    val apps=db.getCollection<AppListResponseEntity>()
+    val apps = db.getCollection<AppListResponseEntity>()
+    val resetTokens = db.getCollection<PasswordResetToken>()
 
     // call once at startup
     suspend fun ensureIndexes() {

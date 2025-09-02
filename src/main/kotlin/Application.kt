@@ -14,7 +14,6 @@ fun main(args: Array<String>) {
 
     // Read PORT from system env (App Engine) first, then fallback to .env, then 8080
     val port = System.getenv("PORT")?.toInt() ?: dotenv["PORT"]?.toInt() ?: 8080
-
     io.ktor.server.netty.EngineMain.main(args + arrayOf("-port=$port"))
 }
 

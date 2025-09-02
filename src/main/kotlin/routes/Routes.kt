@@ -1,8 +1,10 @@
 package com.zain.api.routes
 
+
 import com.zain.api.controller.AppController
 import com.zain.api.controller.AuthController
 import com.zain.api.controller.FormController
+import com.zain.api.controller.PasswordResetController
 import com.zain.api.model.AppModel
 import com.zain.api.model.UserLoginReq
 import com.zain.api.model.UserSignupReq
@@ -13,8 +15,19 @@ import io.ktor.server.auth.jwt.*
 import io.ktor.server.request.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
-import jdk.internal.net.http.common.Log
-import kotlin.math.log
+
+
+fun Route.passwordResetRoutes(controller: PasswordResetController) {
+
+    post("/auth/forgot-password") {
+        controller.handleForgotPassword(call)
+    }
+
+    post("/auth/reset-password") {
+        controller.handleResetPassword(call)
+    }
+}
+
 
 
 fun Route.authRoutes(controller: AuthController) {
@@ -85,7 +98,7 @@ fun Route.appRoutes(controller: AppController) {
 
 
             val deleted = controller.deleteAppByPackageID(packageID = packageID, userID = userID)
-          call.respond(deleted)
+            call.respond(deleted)
 //            else call.respond(HttpStatusCode.NotFound, "App not found")
         }
 

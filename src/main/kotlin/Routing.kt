@@ -1,9 +1,6 @@
 package com.zain.api
 
-import com.zain.api.controller.AppController
-import com.zain.api.controller.AuthController
-import com.zain.api.controller.FormController
-import com.zain.api.controller.UserController
+import com.zain.api.controller.*
 import com.zain.api.database.Database
 import com.zain.api.repo.AppRepository
 import com.zain.api.repo.AuthRepository
@@ -12,6 +9,8 @@ import com.zain.api.repo.UserRepository
 import com.zain.api.routes.appRoutes
 import com.zain.api.routes.authRoutes
 import com.zain.api.routes.formRoutes
+import com.zain.api.routes.passwordResetRoutes
+import com.zain.api.service.PasswordResetService
 import io.ktor.server.application.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
@@ -30,6 +29,10 @@ fun Application.configureRouting() {
     val appRepository = AppRepository(Database.apps)
     val appController = AppController(appRepository)
 
+    val passwordService = PasswordResetService
+
+    val passwordResetController = PasswordResetController(passwordService)
+
     routing {
         get("/") {
             call.respondText("Hello World!")
@@ -42,6 +45,7 @@ fun Application.configureRouting() {
         formRoutes(formController)
         appRoutes(appController)
 
+        passwordResetRoutes(passwordResetController)
 
     }
 }
