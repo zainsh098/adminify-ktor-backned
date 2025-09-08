@@ -25,7 +25,20 @@ class AppRepository(private val collection: CoroutineCollection<AppListResponseE
     }
 
     suspend fun getAppsByUser(userID: String): List<AppListResponseEntity> {
-        return collection.find(AppListResponseEntity::userID eq userID).toList()
+        val entities = collection.find(AppListResponseEntity::userID eq userID).toList()
+
+        // Force convert dynamic field values to string
+        return entities.map { entity ->
+            entity.copy(
+                apps = entity.apps?.map { app ->
+                    app.copy(
+                        dynamicFields = app.dynamicFields?.map { df ->
+                            df.copy(value = df.value?.toString()) // 🔑 convert to string
+                        }
+                    )
+                }
+            )
+        }
     }
 
 

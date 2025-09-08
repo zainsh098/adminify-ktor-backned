@@ -81,9 +81,14 @@ fun Route.appRoutes(controller: AppController) {
         get("/get-apps") {
             val principal = call.principal<JWTPrincipal>()
             val userId = principal!!.payload.getClaim("email").asString()
+            println("Fetched apps for user: $userId")
+
             val forms = controller.getAppsByUser(userId)
+            println("Forms fetched: $forms")
+
             call.respond(forms)
         }
+
 
 
         // Delete child app
