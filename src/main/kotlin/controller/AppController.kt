@@ -95,4 +95,22 @@ class AppController(private val appRepository: AppRepository) {
     }
 
 
+    suspend fun getAppsByPackageID(packageID: String): ApiResponse<List<AppListResponseEntity>> {
+        val result = appRepository.getAppsByPackageID(packageID)
+
+        return if (result.isNotEmpty()) {
+            ApiResponse(
+                success = true,
+                message = "Found ${result.size} app(s) for package ID '$packageID'.",
+                data = result
+            )
+        } else {
+            ApiResponse(
+                success = false,
+                message = "No apps found for package ID '$packageID'.",
+                data = result
+            )
+        }
+    }
+
 }

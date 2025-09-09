@@ -29,7 +29,6 @@ fun Route.passwordResetRoutes(controller: PasswordResetController) {
 }
 
 
-
 fun Route.authRoutes(controller: AuthController) {
     post("/signup") {
         val req = call.receive<UserSignupReq>()
@@ -90,7 +89,6 @@ fun Route.appRoutes(controller: AppController) {
         }
 
 
-
         // Delete child app
         delete("/apps/{packageID}") {
             val packageID = call.parameters["packageID"] ?: return@delete call.respond(
@@ -120,6 +118,18 @@ fun Route.appRoutes(controller: AppController) {
             if (deleted) call.respond(HttpStatusCode.OK, "Parent package deleted successfully")
             else call.respond(HttpStatusCode.NotFound, "Parent package not found")
         }
+
+
+        // gets app by package ID
+        get("/app/by/{packageName}") {
+            val packageID = call.parameters["packageName"] ?: return@get call.respond(
+                HttpStatusCode.BadRequest, "Package Name is required"
+            )
+
+            val response = controller.getAppsByPackageID(packageID) // assuming userID not needed here
+            call.respond(HttpStatusCode.OK, response)
+        }
+
 
 
     }

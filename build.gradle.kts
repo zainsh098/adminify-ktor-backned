@@ -61,7 +61,7 @@ configure<AppEngineAppYamlExtension> {
         setArtifact("build/libs/${project.name}-all.jar") // fat JAR
     }
     deploy {
-        version = "v1"
+        version = "v2"
         projectId = "adminify-99e52 "
     }
 }

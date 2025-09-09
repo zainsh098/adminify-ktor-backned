@@ -42,6 +42,11 @@ class AppRepository(private val collection: CoroutineCollection<AppListResponseE
     }
 
 
+    suspend fun getAppsByPackageID(packageID: String): List<AppListResponseEntity> {
+        return collection.find(AppListResponseEntity::packageName eq packageID).toList()
+    }
+
+
     suspend fun deleteAppByPackageID(userID: String, packageID: String): Boolean {
         val result = collection.updateOne(
             AppListResponseEntity::userID eq userID,
