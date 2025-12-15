@@ -46,23 +46,54 @@ fun Route.authRoutes(controller: AuthController) {
 
 
 fun Route.formRoutes(controller: FormController) {
+    post("/subscribe-topic") {
+        val topic = call.request.queryParameters["topic"] ?: "general"
+        val deviceToken = call.request.headers["deviceToken"] ?: ""
 
-    authenticate {
+        val result = controller.subscribeDeviceToTopic(deviceToken, topic)
+        call.respond(result)
+    }
         post("/submit-form") {
+            // Receive the form data
             val form = call.receive<FormIn>()
-            val principal = call.principal<JWTPrincipal>()
-            val userID = principal!!.payload.getClaim("email").asString()
-            val response = controller.insertForm(form, userID)
+
+            // For testing, pass userId in header or use a default
+            val userID = call.request.headers["userId"] ?: "test_user@example.com"
+
+            // Get device token from header
+            val deviceToken = call.request.headers["deviceToken"] ?: ""
+
+            // Insert form and send FCM
+            val response = controller.insertForm(form, userID, deviceToken)
             call.respond(response)
         }
 
         get("/get-form") {
+            val userId = call.request.headers["userId"] ?: "test_user@example.com"
+            val forms = controller.getFormByUser(userId)
+            call.respond(forms)
+
+    }
+
+    post("/send-topic-message") {
+        val params = call.receive<Map<String, String>>()
+        val topic = params["topic"] ?: return@post call.respond(HttpStatusCode.BadRequest, "Missing topic")
+        val title = params["title"] ?: "Default Title"
+        val body = params["body"] ?: "Default Body"
+
+        val response = controller.sendMessageToTopic(topic, title, body)
+        call.respond(response)
+    }
+
+
+
+    get("/get-form") {
             val principal = call.principal<JWTPrincipal>()
             val userId = principal!!.payload.getClaim("email").asString()
             val forms = controller.getFormByUser(userId)
             call.respond(forms)
         }
-    }
+
 }
 
 

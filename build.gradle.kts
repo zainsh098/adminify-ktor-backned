@@ -4,8 +4,9 @@ plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.ktor)
     alias(libs.plugins.kotlin.plugin.serialization)
-    id("com.gradleup.shadow") version "8.3.6"
-    id("com.google.cloud.tools.appengine") version "2.8.0"
+    id("com.google.cloud.tools.appengine") version "2.4.2" // add this
+
+
 }
 
 group = "com.zain.api"
@@ -34,10 +35,14 @@ dependencies {
 
     implementation("io.github.cdimascio:dotenv-kotlin:6.4.1")
 
+    implementation("com.google.firebase:firebase-admin:9.3.0") // ✅ Firebase Admin SDK
 
     // sendgrid
     implementation("com.sendgrid:sendgrid-java:4.10.1")
 
+
+    //cio
+    implementation("io.ktor:ktor-client-cio:2.3.5")
 
 
     implementation(libs.ktor.server.core)

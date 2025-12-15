@@ -2,6 +2,8 @@ package com.zain.api
 
 import com.zain.api.controller.*
 import com.zain.api.database.Database
+import com.zain.api.notification.NotificationHelper.getAccessToken
+import com.zain.api.notification.NotificationHelper.initializeFirebaseAdmin
 import com.zain.api.repo.AppRepository
 import com.zain.api.repo.AuthRepository
 import com.zain.api.repo.FormRepository
@@ -15,8 +17,13 @@ import io.ktor.server.application.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
 
-fun Application.configureRouting() {
+suspend fun Application.configureRouting() {
 
+    // ✅ Initialize Firebase Admin FIRST
+    val fcmServiceAccountPath = "src/main/resources/adminify-firebase-service-account.json"
+    initializeFirebaseAdmin(fcmServiceAccountPath)
+    val fcmProjectId = "fusion-notification-936b5" // Your Firebase project ID
+    val fcmAccessToken = getAccessToken(fcmServiceAccountPath)
     val userRepository = UserRepository()
     val userController = UserController(userRepository)
 
@@ -24,13 +31,18 @@ fun Application.configureRouting() {
     val authController = AuthController(authepository)
 
     val formRepository = FormRepository(Database.forms)
-    val formController = FormController(formRepository)
+
+
+    val formController = FormController(
+        repository = formRepository,
+        fcmProjectId = fcmProjectId,
+        fcmAccessToken = fcmAccessToken
+    )
 
     val appRepository = AppRepository(Database.apps)
     val appController = AppController(appRepository)
 
     val passwordService = PasswordResetService
-
     val passwordResetController = PasswordResetController(passwordService)
 
     routing {
@@ -38,14 +50,11 @@ fun Application.configureRouting() {
             call.respondText("Hello World!")
         }
         trace { application.log.info("ROUTE: ${it.buildText()}") }
-//
-//        userRoutes(userController)
-//        appRoutes(appController)
+
         authRoutes(authController)
         formRoutes(formController)
         appRoutes(appController)
-
         passwordResetRoutes(passwordResetController)
-
     }
 }
+

@@ -18,7 +18,7 @@ fun main(args: Array<String>) {
 }
 
 
-fun Application.module() {
+suspend fun Application.module() {
     configureSerialization()
     configureHTTP()
     configureMonitoring()
