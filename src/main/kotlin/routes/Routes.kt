@@ -1,10 +1,7 @@
 package com.zain.api.routes
 
 
-import com.zain.api.controller.AppController
-import com.zain.api.controller.AuthController
-import com.zain.api.controller.FormController
-import com.zain.api.controller.PasswordResetController
+import com.zain.api.controller.*
 import com.zain.api.model.AppModel
 import com.zain.api.model.UserLoginReq
 import com.zain.api.model.UserSignupReq
@@ -168,114 +165,12 @@ fun Route.appRoutes(controller: AppController) {
 
 }
 
-
-//fun Route.userRoutes(controller: UserController) {
-//    route("/users")
-//    {
-//        get {
-//            call.respond(controller.getAllUsers())
-//        }
-
-//        get("{id}") {
-//            val id = call.parameters["id"]?.toIntOrNull()
-//            if (id == null) call.respond(HttpStatusCode.BadRequest)
-//            else call.respond(controller.getUserId(id) as Any) ?: HttpStatusCode.NotFound
-//        }
-// post
-//        post {
-//            val user = call.receive<User>()
-//            try {
-//                UserValidator.validate(user)
-//                val savedUser = controller.addUser(user)
-//                call.respond(
-//                    HttpStatusCode.OK, ApiResponse(
-//                        success = true,
-//                        message = "User Created Successfully",
-//                        data = savedUser
-//                    )
-//                )
-//            } catch (e: ValidationException) {
-//                call.respond(
-//                    HttpStatusCode.BadRequest, ApiResponse(
-//                        success = false,
-//                        message = e.message ?: "Validation failed",
-//                        data = null
-//                    )
-//                )
-//
-//            }
-//        }
-//
-//
-//        put("{id}") {
-//            val id = call.parameters["id"]?.toIntOrNull()
-//            if (id == null) {
-//                call.respond(
-//                    HttpStatusCode.BadRequest, ApiResponse(
-//                        success = false,
-//                        message = "Invalid ID",
-//                        data = null
-//                    )
-//                )
-//                return@put
-//            }
-//
-//            val user = call.receive<User>()
-//            val updatedUser = controller.updateUser(id, user)
-//            if (updatedUser == null) {
-//                call.respond(
-//                    HttpStatusCode.NotFound, ApiResponse(
-//                        success = false,
-//                        message = "User with id $id not found",
-//                        data = null
-//                    )
-//                )
-//            } else {
-//                call.respond(
-//                    HttpStatusCode.OK, ApiResponse(
-//                        success = true,
-//                        message = "User Updated Successfully $id",
-//                        data = updatedUser
-//                    )
-//                )
-//            }
-//        }
-
-//
-//        delete("{id}") {
-//            val id = call.parameters["id"]?.toIntOrNull()
-//            if (id == null || !controller.deleteUser(id))
-//                call.respond(HttpStatusCode.BadRequest)
-//            else call.respond(HttpStatusCode.OK)
-//        }
-//    }
-//}
-
-
-//fun Route.appRoutes(controller: AppController) {
-//
-//    route("/zain-apps")
-//    {
-//        post {
-//            val app = call.receive<AppModel>()
-//            val savedApp = controller.submitApp(app)
-//            call.respond(
-//                HttpStatusCode.OK, ApiResponse(
-//                    success = true,
-//                    message = "Your App is Submitted",
-//                    data = savedApp
-//                )
-//            )
-//        }
-//        get()
-//        {
-//            call.respond(controller.getApps())
-//
-//
-//        }
-//
-//
-//    }
-//
-//
-//}
+fun Route.deviceRoutes(controller: DeviceController) {
+    post("/devices/register") {
+        controller.registerDevice(call)
+    }
+    
+    post("/notifications/send-payment") {
+        controller.sendPaymentNotification(call)
+    }
+}

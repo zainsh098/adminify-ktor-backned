@@ -3,6 +3,7 @@ package com.zain.api.database
 import com.mongodb.client.model.IndexOptions
 import com.mongodb.client.model.Indexes
 import com.zain.api.model.AppListResponseEntity
+import com.zain.api.model.DeviceEntity
 import com.zain.api.model.UserEntity
 import com.zain.api.model.form.FormEntity
 import com.zain.api.model.password.PasswordResetToken
@@ -32,11 +33,16 @@ object Database {
     val forms = db.getCollection<FormEntity>()
     val apps = db.getCollection<AppListResponseEntity>()
     val resetTokens = db.getCollection<PasswordResetToken>()
+    val devices = db.getCollection<DeviceEntity>()
 
     // call once at startup
     suspend fun ensureIndexes() {
         users.createIndex(
             Indexes.ascending("email"),
+            IndexOptions().unique(true)
+        )
+        devices.createIndex(
+            Indexes.ascending("deviceId"),
             IndexOptions().unique(true)
         )
     }

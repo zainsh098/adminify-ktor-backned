@@ -4,14 +4,8 @@ import com.zain.api.controller.*
 import com.zain.api.database.Database
 import com.zain.api.notification.NotificationHelper.getAccessToken
 import com.zain.api.notification.NotificationHelper.initializeFirebaseAdmin
-import com.zain.api.repo.AppRepository
-import com.zain.api.repo.AuthRepository
-import com.zain.api.repo.FormRepository
-import com.zain.api.repo.UserRepository
-import com.zain.api.routes.appRoutes
-import com.zain.api.routes.authRoutes
-import com.zain.api.routes.formRoutes
-import com.zain.api.routes.passwordResetRoutes
+import com.zain.api.repo.*
+import com.zain.api.routes.*
 import com.zain.api.service.PasswordResetService
 import io.ktor.server.application.*
 import io.ktor.server.response.*
@@ -24,6 +18,7 @@ suspend fun Application.configureRouting() {
     initializeFirebaseAdmin(fcmServiceAccountPath)
     val fcmProjectId = "fusion-notification-936b5" // Your Firebase project ID
     val fcmAccessToken = getAccessToken(fcmServiceAccountPath)
+    
     val userRepository = UserRepository()
     val userController = UserController(userRepository)
 
@@ -31,8 +26,6 @@ suspend fun Application.configureRouting() {
     val authController = AuthController(authepository)
 
     val formRepository = FormRepository(Database.forms)
-
-
     val formController = FormController(
         repository = formRepository,
         fcmProjectId = fcmProjectId,
@@ -45,6 +38,13 @@ suspend fun Application.configureRouting() {
     val passwordService = PasswordResetService
     val passwordResetController = PasswordResetController(passwordService)
 
+    val deviceRepository = DeviceRepository()
+    val deviceController = DeviceController(
+        repository = deviceRepository,
+        fcmProjectId = fcmProjectId,
+        fcmAccessToken = fcmAccessToken
+    )
+
     routing {
         get("/") {
             call.respondText("Hello World!")
@@ -55,6 +55,6 @@ suspend fun Application.configureRouting() {
         formRoutes(formController)
         appRoutes(appController)
         passwordResetRoutes(passwordResetController)
+        deviceRoutes(deviceController)
     }
 }
-
